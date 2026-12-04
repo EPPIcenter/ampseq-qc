@@ -5,12 +5,15 @@ template:
 
 navbar:
   structure:
-    left: [intro, custom, reference, example]
+    left: [intro, custom, pool, reference, example]
     right: [search, github]
   components:
     custom:
       text: Custom QC
       href: articles/custom-qc.html
+    pool:
+      text: Pool specimens
+      href: articles/pooling-runs.html
     example:
       text: Example report
       href: example-report/QC_report.html
@@ -44,6 +47,7 @@ reference:
       - fill_missing_data
       - samples_with_status
       - sample_qc_status
+      - score_pooled_specimen
       - qc_status_counts
       - qc_summary_by_batch
   - title: Controls

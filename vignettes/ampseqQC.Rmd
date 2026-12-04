@@ -88,6 +88,10 @@ All of the settings and their defaults are listed on the [`render_qc_report()` r
 
 The report works out which pools were run from the Mad4hatter panel information. The MAD4HatTeR and PfPHAST pools are mapped to their mPCR reactions by default; for other pools or a different reaction layout, see [`panel_settings()`](../reference/panel_settings.html).
 
+## A specimen sequenced on more than one run
+
+`render_qc_report()` is still the call for one results directory. After those reports exist, `score_pooled_specimen()` can sum the library samples of one specimen and return `pass`, `repool` or `reprep` plus a summed allele table. It does not render another plate report and it does not look at controls. See [Pooling a specimen across Mad4hatter runs](pooling-runs.html).
+
 ## Going further
 
 To run the QC steps yourself or build your own summaries, see [Building a custom QC with the package functions](custom-qc.html).

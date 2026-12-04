@@ -1,0 +1,6 @@
+.git
+.github
+docs
+*.Rcheck
+srcref_dump.txt
+deparse_dump.txt

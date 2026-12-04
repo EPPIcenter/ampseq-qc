@@ -11,6 +11,14 @@ Documentation: <https://eppicenter.github.io/ampseq-qc/>, including [getting sta
 remotes::install_github("EPPIcenter/ampseq-qc")
 ```
 
+That command installs the default branch, `main`. The cross-run specimen function is on `terra-prototype`:
+
+```r
+remotes::install_github("EPPIcenter/ampseq-qc", ref = "terra-prototype")
+```
+
+The prototype Docker image is `ghcr.io/eppicenter/ampseq-qc:terra-prototype`. It is not tagged `latest`.
+
 Rendering the report also requires the [Quarto CLI](https://quarto.org/docs/get-started/).
 
 ## Rendering the QC report
@@ -34,6 +42,21 @@ Rscript -e 'ampseqQC::render_qc_report("path/to/results", "path/to/manifest.csv"
 ```
 
 The report template can be found with `qc_report_template()` if you want to copy and customise it.
+
+## Pooling a specimen across runs
+
+`render_qc_report()` stays the call for one Mad4hatter results directory. For a specimen prepared on more than one run you have already QC'd, `score_pooled_specimen()` sums those library samples and returns `pass`, `repool` or `reprep` plus a summed allele table. It does not render a plate report and does not look at controls. See `vignette("pooling-runs")`.
+
+```r
+score_pooled_specimen(
+  results_dirs = c(run1 = "path/to/run1/results", run2 = "path/to/run2/results"),
+  library_key = data.frame(
+    specimen_id = c("SP001", "SP001"),
+    results_dir = c("run1", "run2"),
+    sample_name = c("SP001", "SP001_reprep")
+  )
+)
+```
 
 ## Required inputs
 

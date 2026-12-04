@@ -10,4 +10,6 @@
 ^docs$
 ^pkgdown$
 ^\.github$
+^docker$
+^\.dockerignore$
 ^data-raw$

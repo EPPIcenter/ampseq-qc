@@ -1,0 +1,65 @@
+---
+title: "Pooling a specimen across Mad4hatter runs"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pooling a specimen across Mad4hatter runs}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+Nextflow users of [Mad4hatter](https://github.com/EPPIcenter/mad4hatter) QC one run at a time. That does not change. Keep calling `render_qc_report()` on each results directory after that run finishes. The function, its arguments, the Quarto template and the files it writes are the same.
+
+Use `score_pooled_specimen()` afterwards, on results directories you have already QC'd, when one specimen was prepared more than once and you want a call for the sum. It does not render a plate report and it does not look at controls. Primer dimers, positive controls and negative controls stay in each run's HTML report.
+
+## Point it at the runs
+
+Each directory is the Mad4hatter results directory you already passed to `render_qc_report()`: it contains `allele_data.txt`, `amplicon_coverage.txt`, `sample_coverage.txt` and `panel_information/amplicon_info.tsv`.
+
+The key says which library sample in each directory belongs to the specimen. `sample_name` is the name in that run, the same name the manifest used for `render_qc_report()`. Illumina suffixes such as `_S1_L001` are removed when `standardise_sample_name` is left at `TRUE`. `results_dir` is either a name you gave `results_dirs` or the directory path.
+
+```{r, eval = FALSE}
+library(ampseqQC)
+
+# Already done, once per run. Leave this as it is.
+render_qc_report("path/to/run1/results", "path/to/run1/manifest.csv", output_dir = "qc_run1")
+render_qc_report("path/to/run2/results", "path/to/run2/manifest.csv", output_dir = "qc_run2")
+
+pooled <- score_pooled_specimen(
+  results_dirs = c(
+    run1 = "path/to/run1/results",
+    run2 = "path/to/run2/results"
+  ),
+  library_key = data.frame(
+    specimen_id = c("SP001", "SP001"),
+    results_dir = c("run1", "run2"),
+    sample_name = c("SP001", "SP001_reprep")
+  )
+)
+
+pooled$status
+pooled$allele_table
+```
+
+`status` is `pass`, `repool` or `reprep`. It is the worst mPCR reaction after the summed coverage is scored with `summarise_samples()` and `generate_reprep_repool_table()`, using the same default thresholds as the plate report (`read_threshold` 100, `reprep_threshold` 0.5, `repool_threshold` 0.75).
+
+`allele_table` has one row per allele. `reads` is the sum across the library samples in the key, and `sample_name` is the specimen id. Targets that the plate report excludes from QC stay in this table. The table is not filtered; call `filter_allele_table()` on it if you want the report's read and within-sample allele-frequency filter applied to the sum.
+
+A key can list more than one specimen. Set `specimen_id` to score one of them. Library samples of two specimens are never added together. The specimen being scored needs library samples from at least two results directories.
+
+```{r}
+args(score_pooled_specimen)
+```
+
+## Install this version
+
+`remotes::install_github("EPPIcenter/ampseq-qc")` with no `ref` installs the default branch, `main`, which does not include `score_pooled_specimen()`. Install this branch by name:
+
+```{r, eval = FALSE}
+remotes::install_github("EPPIcenter/ampseq-qc", ref = "terra-prototype")
+```
+
+The prototype Docker image is `ghcr.io/eppicenter/ampseq-qc:terra-prototype`. It is not tagged `latest`.

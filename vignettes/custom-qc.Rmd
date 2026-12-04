@@ -237,6 +237,10 @@ Mad4hatter only writes samples with at least one final allele to the allele tabl
 samples_missing_from_allele_data(manifest, results$sample_coverage, results$allele_data)
 ```
 
+## A specimen on more than one run
+
+To score one specimen whose library samples sit in two or more results directories you have already QC'd, use `score_pooled_specimen()`. See [Pooling a specimen across Mad4hatter runs](pooling-runs.html). That function does not change the plate report.
+
 ## Customising the report itself
 
 To change the report layout rather than individual steps, copy the Quarto template that `render_qc_report()` uses and edit it:
